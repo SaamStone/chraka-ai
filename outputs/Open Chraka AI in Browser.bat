@@ -7,7 +7,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-start "Aveline local server" /min cmd.exe /c "cd /d ""%PROJECT_ROOT%"" && node server.mjs"
+start "Chraka AI local server" /min cmd.exe /c "cd /d ""%PROJECT_ROOT%"" && node server.mjs"
 timeout /t 2 /nobreak >nul
 set "PAGE=http://localhost:4173"
 

@@ -7,17 +7,23 @@ const outputDir = path.join(projectRoot, 'outputs');
 const assetDir = path.join(outputDir, 'assets');
 const fontDir = path.join(assetDir, 'fonts');
 const imageFiles = ['index.html', 'replica.js'];
+const manifestPath = path.join(assetDir, 'asset-manifest.json');
+let existing = [];
+try {
+  existing = JSON.parse(await readFile(manifestPath, 'utf8')).images ?? [];
+} catch {}
+const sourceByFile = new Map(existing.map(item => [item.file, item.source]).filter(([, source]) => source));
 const imageAssets = new Map();
 
-function addImage(filename, query = '') {
+function addImage(filename, query = '', source = sourceByFile.get(filename)) {
   if (!/^[\w-]+\.(?:webp|png|jpe?g|svg)$/i.test(filename)) return;
-  if (!imageAssets.has(filename)) imageAssets.set(filename, query);
+  if (!imageAssets.has(filename)) imageAssets.set(filename, { query, source });
 }
 
 for (const filename of imageFiles) {
   const content = await readFile(path.join(outputDir, filename), 'utf8');
   for (const match of content.matchAll(/https:\/\/framerusercontent\.com\/images\/([\w-]+\.(?:webp|png|jpe?g|svg))(?:\?([^"'`\s)>]*))?/gi)) {
-    addImage(match[1], match[2] ?? '');
+    addImage(match[1], match[2] ?? '', `https://framerusercontent.com/images/${match[1]}`);
   }
   for (const match of content.matchAll(/A\s*\+\s*(['"])([\w-]+\.(?:webp|png|jpe?g|svg))(?:\?([^'"\s]*))?\1/gi)) {
     addImage(match[2], match[3] ?? '');
@@ -30,21 +36,18 @@ for (const match of treatmentCards.matchAll(/['"]([\w-]+)['"]/g)) {
   addImage(`${match[1]}.webp`, 'scale-down-to=1024&width=900&height=1200');
 }
 
-const manifestPath = path.join(assetDir, 'asset-manifest.json');
-let existing = [];
-try {
-  existing = JSON.parse(await readFile(manifestPath, 'utf8')).images ?? [];
-} catch {}
-for (const item of existing) addImage(item.file, item.query ?? '');
+for (const item of existing) addImage(item.file, item.query ?? '', item.source);
 
 await mkdir(fontDir, { recursive: true });
 const manifest = [];
-for (const [file, query] of imageAssets) {
+for (const [file, asset] of imageAssets) {
+  const { query, source } = asset;
   const target = path.join(assetDir, file);
   let size = 0;
   try { size = (await stat(target)).size; } catch {}
   if (!size) {
-    const url = `https://framerusercontent.com/images/${file}${query ? `?${query}` : ''}`;
+    const sourceUrl = source || `https://framerusercontent.com/images/${file}`;
+    const url = `${sourceUrl}${query ? `${sourceUrl.includes('?') ? '&' : '?'}${query}` : ''}`;
     const response = await fetch(url);
     if (!response.ok) throw new Error(`Could not download ${file}: HTTP ${response.status}`);
     const bytes = Buffer.from(await response.arrayBuffer());
@@ -53,7 +56,7 @@ for (const [file, query] of imageAssets) {
     size = bytes.length;
     console.log(`Downloaded ${file} (${Math.round(size / 1024)} KB)`);
   }
-  manifest.push({ file, query, source: 'https://framerusercontent.com/images/' + file, size });
+  manifest.push({ file, query, source: source || `https://framerusercontent.com/images/${file}`, size });
 }
 
 const fontCssUrl = 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap';

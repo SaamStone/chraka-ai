@@ -1,8 +1,8 @@
 {
-  "name": "aveline-floss-replica",
+  "name": "chraka-ai-website",
   "version": "1.0.0",
   "private": true,
-  "description": "A local, self-contained Aveline Floss template replica.",
+  "description": "A local Chraka AI website with bundled assets.",
   "scripts": {
     "dev": "node server.mjs",
     "assets": "node scripts/localize-assets.mjs"

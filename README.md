@@ -1,6 +1,6 @@
-# Aveline Floss Replica
+# Chraka AI Website
 
-A local copy of the Aveline Floss template replica. Its images and Geist font files are bundled, so the site does not need the Framer or Google Fonts servers to render.
+The Chraka AI website is a self-contained local project with bundled images and Geist fonts. It does not need Framer or Google Fonts servers to render.
 
 ## Run locally
 
@@ -17,4 +17,4 @@ The server uses Node's built-in HTTP module; there are no packages to install. T
 
 ## Update bundled assets
 
-The original remote image references and selected image variants are recorded in `outputs/assets/asset-manifest.json`. Run `npm run assets` to restore any missing bundled images or Geist font files.
+The selected bundled image variants and asset paths are recorded in `outputs/assets/asset-manifest.json`. Run `npm run assets` to restore any missing bundled images or Geist font files.
